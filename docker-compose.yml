@@ -1,0 +1,51 @@
+version: '3.8'
+
+services:
+  # Base de datos PostgreSQL
+  db:
+    image: postgres:15-alpine
+    container_name: postgres_db
+    restart: always
+    environment:
+      POSTGRES_USER: postg
+      POSTGRES_PASSWORD: admin123
+      POSTGRES_DB: baseuser
+    ports:
+      - "5432:5432"
+    volumes:
+      - postg_db:/var/lib/postgresql/data
+    networks:
+      - base_network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postg"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Aplicación Node.js
+  app:
+    build: .
+    container_name: node_app
+    restart: always
+    ports:
+      - "3000:3000"
+    environment:
+      NODE_ENV: production
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_USER: postg
+      DB_PASSWORD: admin123
+      DB_NAME: baseuser
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - base_network
+
+volumes:
+  postg_db:
+    driver: local
+
+networks:
+  base_network:
+    driver: bridge

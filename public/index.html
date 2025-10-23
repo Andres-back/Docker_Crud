@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CRUD Personas con Docker</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #4361ee;
+            --primary-dark: #3a56d4;
+            --secondary: #7209b7;
+            --success: #06d6a0;
+            --danger: #ef476f;
+            --warning: #ffd166;
+            --info: #118ab2;
+            --light: #f8f9fa;
+            --dark: #212529;
+            --gray: #6c757d;
+            --light-gray: #e9ecef;
+            --border-radius: 8px;
+            --box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: var(--dark);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            padding: 30px 0;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .app-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        @media (max-width: 992px) {
+            .app-container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            padding: 30px;
+            transition: var(--transition);
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        .card-title {
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid var(--light-gray);
+            border-radius: var(--border-radius);
+            font-size: 1rem;
+            transition: var(--transition);
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.2);
+        }
+
+        textarea.form-control {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: var(--border-radius);
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+        }
+
+        .btn-secondary {
+            background: var(--secondary);
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #5e0d99;
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 2px solid var(--light-gray);
+            color: var(--dark);
+        }
+
+        .btn-outline:hover {
+            background: var(--light-gray);
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn-sm {
+            padding: 8px 12px;
+            font-size: 0.875rem;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .search-controls {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+        }
+
+        .search-input {
+            flex: 1;
+            min-width: 250px;
+        }
+
+        .filter-select {
+            min-width: 200px;
+        }
+
+        .people-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .person-item {
+            display: flex;
+            gap: 20px;
+            padding: 20px;
+            border: 1px solid var(--light-gray);
+            border-radius: var(--border-radius);
+            transition: var(--transition);
+        }
+
+        .person-item:hover {
+            border-color: var(--primary);
+            background-color: rgba(67, 97, 238, 0.03);
+        }
+
+        .person-thumb {
+            width: 80px;
+            height: 80px;
+            border-radius: var(--border-radius);
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 1.2rem;
+            flex-shrink: 0;
+        }
+
+        .person-info {
+            flex: 1;
+        }
+
+        .person-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 10px;
+        }
+
+        .person-name {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--dark);
+        }
+
+        .person-age {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .person-details {
+            color: var(--gray);
+            margin-bottom: 15px;
+            line-height: 1.5;
+        }
+
+        .person-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .person-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 50px 20px;
+            color: var(--gray);
+        }
+
+        .empty-state i {
+            font-size: 3rem;
+            margin-bottom: 20px;
+            color: var(--light-gray);
+        }
+
+        .loading {
+            text-align: center;
+            padding: 30px;
+            color: var(--primary);
+        }
+
+        .alert {
+            padding: 15px;
+            border-radius: var(--border-radius);
+            margin-bottom: 20px;
+            font-weight: 500;
+        }
+
+        .alert-success {
+            background: rgba(6, 214, 160, 0.15);
+            border: 1px solid var(--success);
+            color: #059c78;
+        }
+
+        .alert-error {
+            background: rgba(239, 71, 111, 0.15);
+            border: 1px solid var(--danger);
+            color: #d73762;
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-users"></i> CRUD Personas con Docker</h1>
+            <p>Aplicación con Node.js + PostgreSQL</p>
+        </header>
+
+        <div class="app-container">
+            <!-- Formulario -->
+            <div class="card">
+                <h2 class="card-title"><i class="fas fa-edit"></i> <span id="form-title">Agregar Persona</span></h2>
+                <div id="alert-container"></div>
+                <form id="personForm">
+                    <input type="hidden" id="personId">
+                    <div class="form-group">
+                        <label for="nombre">Nombre *</label>
+                        <input type="text" id="nombre" class="form-control" required placeholder="Nombre de la persona">
+                    </div>
+                    <div class="form-group">
+                        <label for="apellido">Apellido *</label>
+                        <input type="text" id="apellido" class="form-control" required placeholder="Apellido de la persona">
+                    </div>
+                    <div class="form-group">
+                        <label for="edad">Edad *</label>
+                        <input type="number" id="edad" class="form-control" min="0" max="150" required placeholder="Edad">
+                    </div>
+                    <div class="form-group">
+                        <label for="email">Email</label>
+                        <input type="email" id="email" class="form-control" placeholder="correo@ejemplo.com">
+                    </div>
+                    <div class="form-group">
+                        <label for="telefono">Teléfono</label>
+                        <input type="text" id="telefono" class="form-control" placeholder="Teléfono de contacto">
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary" id="submitBtn">
+                            <i class="fas fa-plus"></i> Agregar Persona
+                        </button>
+                        <button type="button" class="btn btn-outline" id="cancelBtn" style="display: none;">
+                            <i class="fas fa-times"></i> Cancelar
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Lista de personas -->
+            <div class="card">
+                <h2 class="card-title"><i class="fas fa-users"></i> Lista de Personas</h2>
+                
+                <div class="search-controls">
+                    <input type="text" id="searchInput" class="form-control search-input" placeholder="Buscar personas...">
+                    <select id="orderSelect" class="form-control filter-select">
+                        <option value="newest">Más recientes</option>
+                        <option value="name-asc">Nombre: A-Z</option>
+                        <option value="name-desc">Nombre: Z-A</option>
+                        <option value="age-asc">Edad: menor primero</option>
+                        <option value="age-desc">Edad: mayor primero</option>
+                    </select>
+                </div>
+
+                <div id="people-container">
+                    <div class="loading">
+                        <i class="fas fa-spinner fa-spin"></i> Cargando personas...
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = '/api/personas';
+        let editingId = null;
+        let peopleCache = [];
+
+        // Elementos del DOM
+        const form = document.getElementById('personForm');
+        const peopleContainer = document.getElementById('people-container');
+        const formTitle = document.getElementById('form-title');
+        const submitBtn = document.getElementById('submitBtn');
+        const cancelBtn = document.getElementById('cancelBtn');
+        const alertContainer = document.getElementById('alert-container');
+        const searchInput = document.getElementById('searchInput');
+        const orderSelect = document.getElementById('orderSelect');
+        const personIdInput = document.getElementById('personId');
+
+        // Inicializar
+        document.addEventListener('DOMContentLoaded', () => {
+            loadPeople();
+        });
+
+        // Eventos
+        form.addEventListener('submit', handleFormSubmit);
+        cancelBtn.addEventListener('click', resetForm);
+        searchInput.addEventListener('input', renderFiltered);
+        orderSelect.addEventListener('change', renderFiltered);
+
+        // Delegación para acciones en personas
+        peopleContainer.addEventListener('click', (e) => {
+            const editBtn = e.target.closest('.btn-edit');
+            const delBtn = e.target.closest('.btn-danger');
+            const item = e.target.closest('.person-item');
+            
+            if (editBtn && item) {
+                const id = item.dataset.id;
+                const person = peopleCache.find(p => String(p.id) === String(id));
+                if (person) startEdit(person);
+            }
+            
+            if (delBtn && item) {
+                const id = item.dataset.id;
+                deletePerson(id);
+            }
+        });
+
+        async function handleFormSubmit(e) {
+            e.preventDefault();
+            
+            const persona = {
+                nombre: document.getElementById('nombre').value.trim(),
+                apellido: document.getElementById('apellido').value.trim(),
+                edad: parseInt(document.getElementById('edad').value) || 0,
+                email: document.getElementById('email').value.trim(),
+                telefono: document.getElementById('telefono').value.trim()
+            };
+
+            // Validación
+            if (!persona.nombre) {
+                showAlert('El nombre es requerido', 'error');
+                return;
+            }
+
+            if (!persona.apellido) {
+                showAlert('El apellido es requerido', 'error');
+                return;
+            }
+
+            if (isNaN(persona.edad) || persona.edad < 0 || persona.edad > 150) {
+                showAlert('La edad debe ser un número entre 0 y 150', 'error');
+                return;
+            }
+
+            try {
+                if (editingId) {
+                    await updatePerson(editingId, persona);
+                } else {
+                    await createPerson(persona);
+                }
+                
+                form.reset();
+                resetForm();
+                await loadPeople();
+            } catch (err) {
+                console.error(err);
+                showAlert('Error al guardar la persona', 'error');
+            }
+        }
+
+        async function loadPeople() {
+            peopleContainer.innerHTML = '<div class="loading"><i class="fas fa-spinner fa-spin"></i> Cargando personas...</div>';
+            
+            try {
+                const res = await fetch(API_URL);
+                if (!res.ok) throw new Error('Network response not ok');
+                
+                const people = await res.json();
+                peopleCache = Array.isArray(people) ? people : [];
+                renderFiltered();
+            } catch (err) {
+                console.error(err);
+                peopleContainer.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <p>Error al cargar personas</p>
+                        <p style="font-size: 0.9rem; margin-top: 10px;">${err.message}</p>
+                    </div>
+                `;
+            }
+        }
+
+        async function createPerson(persona) {
+            const res = await fetch(API_URL, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(persona)
+            });
+            
+            if (res.ok) {
+                showAlert('Persona creada exitosamente', 'success');
+                return res.json();
+            } else {
+                const error = await res.json();
+                showAlert(error.error || 'No fue posible crear la persona', 'error');
+                throw new Error(error.error || 'Error al crear persona');
+            }
+        }
+
+        async function updatePerson(id, persona) {
+            const res = await fetch(`${API_URL}/${id}`, {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(persona)
+            });
+            
+            if (res.ok) {
+                showAlert('Persona actualizada exitosamente', 'success');
+                return res.json();
+            } else {
+                const error = await res.json();
+                showAlert(error.error || 'No fue posible actualizar la persona', 'error');
+                throw new Error(error.error || 'Error al actualizar persona');
+            }
+        }
+
+        async function deletePerson(id) {
+            if (!confirm('¿Estás seguro de eliminar esta persona?')) return;
+            
+            try {
+                const res = await fetch(`${API_URL}/${id}`, {
+                    method: 'DELETE'
+                });
+                
+                if (res.ok) {
+                    showAlert('Persona eliminada exitosamente', 'success');
+                    await loadPeople();
+                } else {
+                    const error = await res.json();
+                    showAlert(error.error || 'No fue posible eliminar la persona', 'error');
+                }
+            } catch (err) {
+                console.error(err);
+                showAlert('Error al eliminar la persona', 'error');
+            }
+        }
+
+        function startEdit(person) {
+            editingId = person.id;
+            personIdInput.value = person.id;
+            document.getElementById('nombre').value = person.nombre || '';
+            document.getElementById('apellido').value = person.apellido || '';
+            document.getElementById('edad').value = person.edad || '';
+            document.getElementById('email').value = person.email || '';
+            document.getElementById('telefono').value = person.telefono || '';
+            
+            formTitle.textContent = 'Editar Persona';
+            submitBtn.innerHTML = '<i class="fas fa-sync-alt"></i> Actualizar Persona';
+            cancelBtn.style.display = 'inline-flex';
+            
+            // Scroll to form
+            document.querySelector('.card').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function resetForm() {
+            editingId = null;
+            personIdInput.value = '';
+            formTitle.textContent = 'Agregar Persona';
+            submitBtn.innerHTML = '<i class="fas fa-plus"></i> Agregar Persona';
+            cancelBtn.style.display = 'none';
+        }
+
+        function renderFiltered() {
+            const q = (searchInput.value || '').toLowerCase().trim();
+            let list = peopleCache.slice();
+            
+            // Filtro de búsqueda
+            if (q) {
+                list = list.filter(p => 
+                    (p.nombre || '').toLowerCase().includes(q) ||
+                    (p.apellido || '').toLowerCase().includes(q) ||
+                    (p.email || '').toLowerCase().includes(q)
+                );
+            }
+            
+            // Ordenamiento
+            const order = orderSelect.value;
+            if (order === 'name-asc') {
+                list.sort((a, b) => (a.nombre + ' ' + a.apellido).localeCompare(b.nombre + ' ' + b.apellido));
+            } else if (order === 'name-desc') {
+                list.sort((a, b) => (b.nombre + ' ' + b.apellido).localeCompare(a.nombre + ' ' + a.apellido));
+            } else if (order === 'age-asc') {
+                list.sort((a, b) => a.edad - b.edad);
+            } else if (order === 'age-desc') {
+                list.sort((a, b) => b.edad - a.edad);
+            } else {
+                // newest: asumimos que la API devuelve del más viejo al más nuevo
+                list.reverse();
+            }
+
+            renderPeople(list);
+        }
+
+        function renderPeople(people) {
+            peopleContainer.innerHTML = '';
+            
+            if (!people || people.length === 0) {
+                const searchTerm = searchInput.value.trim();
+                const message = searchTerm 
+                    ? `No se encontraron personas que coincidan con "${searchTerm}"` 
+                    : 'No hay personas registradas';
+                
+                peopleContainer.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-user-friends"></i>
+                        <p>${message}</p>
+                        ${!searchTerm ? '<p style="font-size: 0.9rem; margin-top: 10px;">Agrega tu primera persona usando el formulario</p>' : ''}
+                    </div>
+                `;
+                return;
+            }
+
+            const listEl = document.createElement('div');
+            listEl.className = 'people-list';
+
+            people.forEach(person => {
+                const item = document.createElement('div');
+                item.className = 'person-item';
+                item.dataset.id = person.id;
+
+                // Iniciales para el thumbnail
+                const initials = ((person.nombre || '').charAt(0) + (person.apellido || '').charAt(0)).toUpperCase();
+
+                item.innerHTML = `
+                    <div class="person-thumb">
+                        ${initials || 'PR'}
+                    </div>
+                    <div class="person-info">
+                        <div class="person-header">
+                            <h3 class="person-name">${person.nombre || '--'} ${person.apellido || ''}</h3>
+                            <div class="person-age">${person.edad || '--'} años</div>
+                        </div>
+                        
+                        <div class="person-details">
+                            ${person.email ? `<div><i class="fas fa-envelope"></i> ${person.email}</div>` : ''}
+                            ${person.telefono ? `<div><i class="fas fa-phone"></i> ${person.telefono}</div>` : ''}
+                        </div>
+                        
+                        <div class="person-meta">
+                            <div class="person-actions">
+                                <button class="btn btn-outline btn-sm btn-edit">
+                                    <i class="fas fa-edit"></i> Editar
+                                </button>
+                                <button class="btn btn-danger btn-sm">
+                                    <i class="fas fa-trash"></i> Eliminar
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+
+                listEl.appendChild(item);
+            });
+
+            peopleContainer.appendChild(listEl);
+        }
+
+        function showAlert(message, type) {
+            alertContainer.innerHTML = `
+                <div class="alert alert-${type}">
+                    ${type === 'success' ? '<i class="fas fa-check-circle"></i>' : '<i class="fas fa-exclamation-circle"></i>'}
+                    ${message}
+                </div>
+            `;
+            
+            setTimeout(() => {
+                alertContainer.innerHTML = '';
+            }, 5000);
+        }
+    </script>
+</body>
+</html>
